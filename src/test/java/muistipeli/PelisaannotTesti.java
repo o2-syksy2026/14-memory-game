@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
@@ -22,7 +21,7 @@ public class PelisaannotTesti {
 
     @Test
     void yksiKorttiEiOlePariEikaPaataVuoroa() {
-        Lauta lauta = new Lauta(2, 2, new Random(1));
+        Lauta lauta = TestiLaudat.pieni();
         lauta.kaannaYlos(0, 0);
         assertTrue(lauta.haeKortti(0, 0).onkoKuvapuoliYlos());
         assertFalse(lauta.onPari());
@@ -35,7 +34,7 @@ public class PelisaannotTesti {
 
     @Test
     void pariJaaAukiJaKuluttaaYhdenVuoron() {
-        Lauta lauta = new Lauta(2, 2, new Random(1));
+        Lauta lauta = TestiLaudat.pieni();
         int[][] pari = sijainnit(lauta, "A");
         lauta.kaannaYlos(pari[0][0], pari[0][1]);
         lauta.kaannaYlos(pari[1][0], pari[1][1]);
@@ -53,7 +52,7 @@ public class PelisaannotTesti {
 
     @Test
     void hutiKaantaaMolemmatKortitKiinni() {
-        Lauta lauta = new Lauta(2, 2, new Random(1));
+        Lauta lauta = TestiLaudat.pieni();
         lauta.kaannaYlos(0, 0);
         lauta.kaannaYlos(0, 1);
         assertEquals("B", lauta.haeKortti(0, 0).haeMerkki());
@@ -73,7 +72,7 @@ public class PelisaannotTesti {
 
     @Test
     void hutinKortitVoiKaantaaUudelleen() {
-        Lauta lauta = new Lauta(2, 2, new Random(1));
+        Lauta lauta = TestiLaudat.pieni();
         lauta.kaannaYlos(0, 0);
         lauta.kaannaYlos(0, 1);
         lauta.paataVuoro();
@@ -89,7 +88,7 @@ public class PelisaannotTesti {
 
     @Test
     void taydellinenPeliPaattyyKunKaikkiParitOnLoydetty() {
-        Lauta lauta = new Lauta(4, 4, new Random(7));
+        Lauta lauta = TestiLaudat.esimerkki();
         for (char merkki = 'A'; merkki <= 'H'; merkki++) {
             int[][] pari = sijainnit(lauta, String.valueOf(merkki));
             lauta.kaannaYlos(pari[0][0], pari[0][1]);
@@ -105,7 +104,7 @@ public class PelisaannotTesti {
 
     @Test
     void hutiKasvattaaVuoromaaraaParejaSuuremmaksi() {
-        Lauta lauta = new Lauta(2, 2, new Random(1));
+        Lauta lauta = TestiLaudat.pieni();
         lauta.kaannaYlos(0, 0);
         lauta.kaannaYlos(0, 1);
         assertFalse(lauta.onPari());
@@ -127,7 +126,7 @@ public class PelisaannotTesti {
 
     @Test
     void yhdenParinLautaEiOleOhiEnnenVuoronPaattamista() {
-        Lauta lauta = new Lauta(2, 1, new Random(5));
+        Lauta lauta = new Lauta(2, 1, new String[] { "A", "A" });
         lauta.kaannaYlos(0, 0);
         lauta.kaannaYlos(1, 0);
         assertTrue(lauta.onPari());
@@ -139,7 +138,7 @@ public class PelisaannotTesti {
 
     @Test
     void laudanUlkopuolinenSiirtoHylataanEikaMuutaMitaan() {
-        Lauta lauta = new Lauta(2, 2, new Random(1));
+        Lauta lauta = TestiLaudat.pieni();
         lauta.kaannaYlos(1, 0);
         assertThrows(IllegalArgumentException.class, () -> lauta.kaannaYlos(-1, 0));
         assertThrows(IllegalArgumentException.class, () -> lauta.kaannaYlos(0, -1));
@@ -152,7 +151,7 @@ public class PelisaannotTesti {
 
     @Test
     void samanKortinKaantaminenKahdestiHylataan() {
-        Lauta lauta = new Lauta(2, 2, new Random(1));
+        Lauta lauta = TestiLaudat.pieni();
         lauta.kaannaYlos(0, 1);
         assertThrows(IllegalArgumentException.class, () -> lauta.kaannaYlos(0, 1));
         assertTrue(lauta.haeKortti(0, 1).onkoKuvapuoliYlos());
@@ -162,7 +161,7 @@ public class PelisaannotTesti {
 
     @Test
     void avointaPariaEiVoiKaantaaUudelleen() {
-        Lauta lauta = new Lauta(2, 2, new Random(1));
+        Lauta lauta = TestiLaudat.pieni();
         lauta.kaannaYlos(0, 1);
         lauta.kaannaYlos(1, 0);
         lauta.paataVuoro();
@@ -173,27 +172,27 @@ public class PelisaannotTesti {
 
     @Test
     void kolmasKorttiHylataanKunnesVuoroPaatetaan() {
-        Lauta lauta = new Lauta(4, 4, new Random(7));
+        Lauta lauta = TestiLaudat.pieni();
         lauta.kaannaYlos(0, 0);
         lauta.kaannaYlos(0, 1);
-        assertThrows(IllegalStateException.class, () -> lauta.kaannaYlos(0, 3));
+        assertThrows(IllegalStateException.class, () -> lauta.kaannaYlos(1, 1));
         assertThrows(IllegalArgumentException.class, () -> lauta.kaannaYlos(-1, 0));
         assertThrows(IllegalArgumentException.class, () -> lauta.kaannaYlos(0, 0));
         assertTrue(lauta.haeKortti(0, 0).onkoKuvapuoliYlos());
         assertTrue(lauta.haeKortti(0, 1).onkoKuvapuoliYlos());
-        assertFalse(lauta.haeKortti(0, 3).onkoKuvapuoliYlos());
+        assertFalse(lauta.haeKortti(1, 1).onkoKuvapuoliYlos());
         assertEquals(0, lauta.haeVuorot());
 
         lauta.paataVuoro();
         assertFalse(lauta.haeKortti(0, 0).onkoKuvapuoliYlos());
         assertFalse(lauta.haeKortti(0, 1).onkoKuvapuoliYlos());
-        lauta.kaannaYlos(0, 3);
-        assertTrue(lauta.haeKortti(0, 3).onkoKuvapuoliYlos());
+        lauta.kaannaYlos(1, 1);
+        assertTrue(lauta.haeKortti(1, 1).onkoKuvapuoliYlos());
     }
 
     @Test
     void vuoronPaattaminenVaatiiKaksiKorttia() {
-        Lauta lauta = new Lauta(2, 2, new Random(1));
+        Lauta lauta = TestiLaudat.pieni();
         assertThrows(IllegalStateException.class, lauta::paataVuoro);
         lauta.kaannaYlos(0, 0);
         assertThrows(IllegalStateException.class, lauta::paataVuoro);
@@ -206,11 +205,11 @@ public class PelisaannotTesti {
         for (int rivi = 0; rivi < lauta.haeRivit(); rivi++) {
             for (int sarake = 0; sarake < lauta.haeSarakkeet(); sarake++) {
                 if (merkki.equals(lauta.haeKortti(rivi, sarake).haeMerkki())) {
-                    loydetyt.add(new int[] {rivi, sarake});
+                    loydetyt.add(new int[] { rivi, sarake });
                 }
             }
         }
         assertEquals(2, loydetyt.size(), merkki);
-        return new int[][] {loydetyt.get(0), loydetyt.get(1)};
+        return new int[][] { loydetyt.get(0), loydetyt.get(1) };
     }
 }

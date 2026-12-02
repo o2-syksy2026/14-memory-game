@@ -6,21 +6,24 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Random;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
 /**
  * Tarkistaa, että kaikki parit on jaettu laudalle ja että ne näkyvät
- * ruudukossa, kun jokainen pari on löydetty.
+ * ruudukossa, kun jokainen pari on löydetty. Testi ei tarkista paikkoja.
  */
 @Timeout(10)
 public class ParitTesti {
 
     @Test
     void kaikkiParitOnJaettuJaNakyyKunNeOnLoydetty() {
-        Lauta lauta = new Lauta(4, 4, new Random(7));
+        tarkistaKoko(new Lauta(2, 2));
+        tarkistaKoko(new Lauta(4, 4));
+    }
+
+    private static void tarkistaKoko(Lauta lauta) {
         int ruutuja = lauta.haeRivit() * lauta.haeSarakkeet();
         Map<String, Integer> maarat = new HashMap<>();
         int laskettu = 0;

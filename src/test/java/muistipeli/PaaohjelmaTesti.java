@@ -9,7 +9,6 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 import java.util.Scanner;
 
 import org.junit.jupiter.api.Test;
@@ -42,14 +41,14 @@ public class PaaohjelmaTesti {
     void taukoOnSekuntiEikaTestiNukuSita() {
         assertEquals(1000L, Paaohjelma.TAUKO_MILLISEKUNNIT);
         List<Long> odotukset = new ArrayList<>();
-        pelaa("0 0\n0 1\n", new Lauta(2, 2, new Random(1)), odotukset);
+        pelaa("0 0\n0 1\n", TestiLaudat.pieni(), odotukset);
         assertEquals(List.of(Paaohjelma.TAUKO_MILLISEKUNNIT), odotukset);
     }
 
     @Test
     void hutiTulostaaPaljastuksenJaTauonJalkeenAlkuperaisenRuudukon() throws Exception {
         List<String> ennenTaukoa = new ArrayList<>();
-        String kaikki = pelaa("0 0\n0 1\n", new Lauta(2, 2, new Random(1)), new ArrayList<>(), ennenTaukoa);
+        String kaikki = pelaa("0 0\n0 1\n", TestiLaudat.pieni(), new ArrayList<>(), ennenTaukoa);
 
         assertEquals(1, ennenTaukoa.size());
         assertTrue(ennenTaukoa.get(0).endsWith(HUTI_PALJASTUS), ennenTaukoa.get(0));
@@ -58,13 +57,15 @@ public class PaaohjelmaTesti {
         String jalkeen = kaikki.substring(ennenTaukoa.get(0).length());
         assertTrue(jalkeen.contains(PIILO_2X2), jalkeen);
         assertTrue(jalkeen.contains("Ei paria, kortit kääntyvät takaisin."), jalkeen);
-        assertTrue(kaikki.indexOf(HUTI_PALJASTUS) < kaikki.indexOf(PIILO_2X2, kaikki.indexOf(HUTI_PALJASTUS) + HUTI_PALJASTUS.length()));
+        int paljastusKohta = kaikki.indexOf(HUTI_PALJASTUS);
+        assertTrue(paljastusKohta >= 0);
+        assertTrue(kaikki.indexOf(PIILO_2X2, paljastusKohta + HUTI_PALJASTUS.length()) > paljastusKohta);
     }
 
     @Test
     void pariPysyyTulosteessaTauonJalkeen() throws Exception {
         List<String> ennenTaukoa = new ArrayList<>();
-        String kaikki = pelaa("0 1\n1 0\n", new Lauta(2, 2, new Random(1)), new ArrayList<>(), ennenTaukoa);
+        String kaikki = pelaa("0 1\n1 0\n", TestiLaudat.pieni(), new ArrayList<>(), ennenTaukoa);
 
         assertEquals(1, ennenTaukoa.size());
         assertTrue(ennenTaukoa.get(0).endsWith(PARI_PALJASTUS), ennenTaukoa.get(0));
@@ -91,7 +92,7 @@ public class PaaohjelmaTesti {
         List<String> ennenTaukoa = new ArrayList<>();
         String kaikki = pelaa(
                 "0 2\n1 1\n0 0\n0 1\n",
-                new Lauta(4, 4, new Random(7)),
+                TestiLaudat.esimerkki(),
                 new ArrayList<>(),
                 ennenTaukoa);
 

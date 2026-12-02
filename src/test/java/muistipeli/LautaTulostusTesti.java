@@ -3,8 +3,6 @@ package muistipeli;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-import java.util.Random;
-
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
@@ -17,7 +15,7 @@ public class LautaTulostusTesti {
 
     @Test
     void kiinniOlevaKaksiKertaaKaksiLauta() {
-        Lauta lauta = new Lauta(2, 2, new Random(1));
+        Lauta lauta = new Lauta(2, 2);
         assertEquals(""
                 + "  0 1\n"
                 + "0 # #\n"
@@ -26,7 +24,7 @@ public class LautaTulostusTesti {
 
     @Test
     void kiinniOlevaNeljaKertaaNeljaLauta() {
-        Lauta lauta = new Lauta(4, 4, new Random(7));
+        Lauta lauta = new Lauta(4, 4);
         assertEquals(""
                 + "  0 1 2 3\n"
                 + "0 # # # #\n"
@@ -37,7 +35,7 @@ public class LautaTulostusTesti {
 
     @Test
     void kiinniOlevaYksiRivi() {
-        Lauta lauta = new Lauta(1, 2, new Random(5));
+        Lauta lauta = new Lauta(1, 2);
         assertEquals(""
                 + "  0 1\n"
                 + "0 # #\n", lauta.piirra());
@@ -45,7 +43,7 @@ public class LautaTulostusTesti {
 
     @Test
     void yksiAukiOlevaKorttiKorvaaRistikon() {
-        Lauta lauta = new Lauta(4, 4, new Random(7));
+        Lauta lauta = TestiLaudat.esimerkki();
         lauta.haeKortti(0, 2).kaannaYlos();
         assertEquals(""
                 + "  0 1 2 3\n"
@@ -56,8 +54,8 @@ public class LautaTulostusTesti {
     }
 
     @Test
-    void kaksiAukiOlevaaKorttiaVastaaOhjeenRuutua() {
-        Lauta lauta = new Lauta(4, 4, new Random(7));
+    void kaksiAukiOlevaaKorttiaVastaaEsimerkkia() {
+        Lauta lauta = TestiLaudat.esimerkki();
         lauta.haeKortti(0, 0).kaannaYlos();
         lauta.haeKortti(0, 2).kaannaYlos();
         assertEquals(""
@@ -70,7 +68,7 @@ public class LautaTulostusTesti {
 
     @Test
     void loydettyPariPysyyNakyssaTulosteessa() {
-        Lauta lauta = new Lauta(4, 4, new Random(7));
+        Lauta lauta = TestiLaudat.esimerkki();
         lauta.haeKortti(0, 2).kaannaYlos();
         lauta.haeKortti(1, 1).kaannaYlos();
         assertEquals(""
@@ -83,7 +81,7 @@ public class LautaTulostusTesti {
 
     @Test
     void ennenRatkaisuaRuudukkoNayttaaKaannetytMerkit() {
-        Lauta lauta = new Lauta(2, 2, new Random(1));
+        Lauta lauta = TestiLaudat.pieni();
         lauta.kaannaYlos(0, 0);
         lauta.kaannaYlos(0, 1);
         assertEquals(""
@@ -95,7 +93,7 @@ public class LautaTulostusTesti {
 
     @Test
     void hutiPiilottaaMerkitRatkaisunJalkeen() {
-        Lauta lauta = new Lauta(2, 2, new Random(1));
+        Lauta lauta = TestiLaudat.pieni();
         String ennenVuoroa = lauta.piirra();
         lauta.kaannaYlos(0, 0);
         lauta.kaannaYlos(0, 1);
@@ -113,7 +111,7 @@ public class LautaTulostusTesti {
 
     @Test
     void pariPysyyRuudukossaRatkaisunJalkeen() {
-        Lauta lauta = new Lauta(2, 2, new Random(1));
+        Lauta lauta = TestiLaudat.pieni();
         lauta.kaannaYlos(0, 1);
         lauta.kaannaYlos(1, 0);
         String paljastus = ""
@@ -127,8 +125,8 @@ public class LautaTulostusTesti {
     }
 
     @Test
-    void paljastettuLautaNayttaaSiemenen7Asetelman() {
-        Lauta lauta = new Lauta(4, 4, new Random(7));
+    void kaikkiAukiNayttaaAnnetutMerkit() {
+        Lauta lauta = TestiLaudat.esimerkki();
         for (int rivi = 0; rivi < lauta.haeRivit(); rivi++) {
             for (int sarake = 0; sarake < lauta.haeSarakkeet(); sarake++) {
                 lauta.haeKortti(rivi, sarake).kaannaYlos();
@@ -144,7 +142,7 @@ public class LautaTulostusTesti {
 
     @Test
     void tulostusKayttaaAukiOlevanKortinMerkkia() {
-        Lauta lauta = new Lauta(2, 2, new Random(1));
+        Lauta lauta = TestiLaudat.pieni();
         lauta.haeKortti(1, 0).kaannaYlos();
         String merkki = lauta.haeKortti(1, 0).haeMerkki();
         assertEquals(""

@@ -8,12 +8,9 @@ import java.util.Random;
  * Muistipelin lauta ja säännöt.
  *
  * <p>
- * Konstruktori luo korttiparit, sekoittaa ne ja asettaa ne ruudukkoon.
- * Pelaaja kääntää {@link #kaannaYlos}-metodilla enintään kaksi kuvapuoli
- * alaspäin olevaa korttia. {@link #onPari} kertoo, onko käännetty pari sama.
- * {@link #paataVuoro} jättää parin auki tai kääntää kortit takaisin ja kasvattaa
- * vuorolaskuria. {@link #piirra} palauttaa laudan tekstinä. Sekunnin odotus
- * ei ole tässä luokassa: sen tekee {@link Paaohjelma}.
+ * Julkinen konstruktori arpoo parien paikat oliolla {@link Random}.
+ * Toinen konstruktori asettaa valmiin merkkijonon riveittäin. Sitä käyttävät
+ * testit. Sekunnin odotus ei ole tässä luokassa: sen tekee {@link Paaohjelma}.
  */
 public class Lauta {
 
@@ -25,43 +22,28 @@ public class Lauta {
     private final int rivit;
     private final int sarakkeet;
     private final Kortti[][] kortit;
-    private final List<Sijainti> avoimet = new ArrayList<>();
+    private int aukiOlevia;
+    private int ensimmaisenRivi;
+    private int ensimmaisenSarake;
+    private int toisenRivi;
+    private int toisenSarake;
     private int vuorolaskuri;
 
     /**
-     * Luo laudan ja sekoittaa kortit.
+     * Luo laudan ja arpoo jokaiselle kortille vapaan paikan.
      *
      * <p>
-     * Ruutuja on {@code rivit * sarakkeet}. Määrän pitää olla parillinen, koska
-     * jokaisella kortilla on pari. Rivejä ja sarakkeita on 1–9, jotta indeksit
-     * mahtuvat yhteen merkkiin. Pareja on enintään 26, jotta merkit ovat
-     * kirjaimet A–Z.
-     *
-     * <p>
-     * Parit rakennetaan vaiheittain: määrä, merkit, kaksi korttia merkkiä kohti,
-     * Fisher–Yates-sekoitus ja sijoitus ruudukkoon.
+     * Ruutuja on {@code rivit * sarakkeet}. Määrän pitää olla parillinen.
+     * Rivejä ja sarakkeita on 1–9. Pareja on enintään 26, jotta merkit ovat A–Z.
+     * Jokainen ajo arpoo paikat uudelleen, koska käytetään {@code new Random()}
+     * ilman siementä.
      *
      * @param rivit rivien määrä, 1–9
      * @param sarakkeet sarakkeiden määrä, 1–9
-     * @param satunnainen sekoituksen satunnaislukugeneraattori, ei {@code null}
-     * @throws IllegalArgumentException jos mitat eivät kelpaa, ruutuja on
-     *                                  pariton määrä, pareja on yli 26 tai
-     *                                  {@code satunnainen} on {@code null}
+     * @throws IllegalArgumentException jos mitat eivät kelpaa
      */
-    public Lauta(int rivit, int sarakkeet, Random satunnainen) {
-        if (rivit < 1 || rivit > 9 || sarakkeet < 1 || sarakkeet > 9) {
-            throw new IllegalArgumentException("Rivien ja sarakkeiden määrän pitää olla välillä 1–9.");
-        }
-        if (satunnainen == null) {
-            throw new IllegalArgumentException("Satunnaislukugeneraattori puuttuu.");
-        }
-        int ruutuja = rivit * sarakkeet;
-        if (ruutuja % 2 != 0) {
-            throw new IllegalArgumentException("Kortteja pitää olla parillinen määrä.");
-        }
-        if (ruutuja / 2 > 26) {
-            throw new IllegalArgumentException("Pareja saa olla enintään 26.");
-        }
+    public Lauta(int rivit, int sarakkeet) {
+        tarkistaKoko(rivit, sarakkeet);
         this.rivit = rivit;
         this.sarakkeet = sarakkeet;
         this.kortit = new Kortti[rivit][sarakkeet];
@@ -71,59 +53,53 @@ public class Lauta {
 
         // Vaihe 2: valitaan merkit
         // Vaihe 3: lisataan jokainen merkki listaan kahdesti
-        List<Kortti> pakka = new ArrayList<>();
+        List<String> pakka = new ArrayList<>();
         for (int pariIndeksi = 0; pariIndeksi < parienMaara; pariIndeksi++) {
             String merkki = String.valueOf((char) ('A' + pariIndeksi));
-            pakka.add(new Kortti(merkki));
-            pakka.add(new Kortti(merkki));
+            pakka.add(merkki);
+            pakka.add(merkki);
         }
 
-        // Vaihe 4: sekoitetaan Fisher-Yates Random(siemen):lla, selitetaan silmukka
-        // sekoita kay pakkaa lopusta alkuun. indeksi = koko - 1, koko - 2, ... 1.
-        // vaihto = satunnainen.nextInt(indeksi + 1), siis luku valilta 0..indeksi.
-        // Kohdat indeksi ja vaihto vaihdetaan. Kun indeksi on 1, silmukka paattyy:
-        // viimeinen kortti jaa paikalleen, ja nextInt(0) heittaisi poikkeuksen.
-        sekoita(pakka, satunnainen);
-
-        // Vaihe 5: sijoitetaan kortit ruudukkoon
-        int indeksi = 0;
+        // Vaihe 4: arvotaan vapaa paikka Random-oliolla (new Random() ja nextInt)
+        List<int[]> vapaat = new ArrayList<>();
         for (int rivi = 0; rivi < rivit; rivi++) {
             for (int sarake = 0; sarake < sarakkeet; sarake++) {
-                kortit[rivi][sarake] = pakka.get(indeksi);
-                indeksi++;
+                vapaat.add(new int[] { rivi, sarake });
             }
+        }
+        Random arpa = new Random();
+
+        // Vaihe 5: sijoitetaan kortit ruudukkoon
+        for (String merkki : pakka) {
+            int arvottu = arpa.nextInt(vapaat.size());
+            int[] paikka = vapaat.remove(arvottu);
+            kortit[paikka[0]][paikka[1]] = new Kortti(merkki);
         }
     }
 
     /**
-     * Sekoittaa listan Fisher–Yates-algoritmilla.
+     * Luo laudan valmiilla merkeillä, riveittäin vasemmalta oikealle.
+     * Testit käyttävät tätä, jotta ruudut ovat aina samat. Älä muuta tätä.
      *
-     * <p>
-     * Sama siemen tuottaa saman järjestyksen, koska {@link Random} on
-     * deterministinen.
-     *
-     * @param kortit sekoitettava lista, ei {@code null}
-     * @param satunnainen satunnaislukugeneraattori, ei {@code null}
-     * @throws IllegalArgumentException jos {@code kortit} tai {@code satunnainen}
-     *                                  on {@code null}
+     * @param rivit rivien määrä, 1–9
+     * @param sarakkeet sarakkeiden määrä, 1–9
+     * @param merkit ruutujen merkit, pituus {@code rivit * sarakkeet}
+     * @throws IllegalArgumentException jos mitat tai taulukko eivät kelpaa
      */
-    public static void sekoita(List<Kortti> kortit, Random satunnainen) {
-        if (kortit == null) {
-            throw new IllegalArgumentException("Korttilista puuttuu.");
+    Lauta(int rivit, int sarakkeet, String[] merkit) {
+        tarkistaKoko(rivit, sarakkeet);
+        if (merkit == null || merkit.length != rivit * sarakkeet) {
+            throw new IllegalArgumentException("Merkkejä pitää olla yhtä monta kuin ruutuja.");
         }
-        if (satunnainen == null) {
-            throw new IllegalArgumentException("Satunnaislukugeneraattori puuttuu.");
-        }
-        // Vaihe 4: sekoitetaan Fisher-Yates Random(siemen):lla, selitetaan silmukka
-        // indeksi kay arvosta kortit.size() - 1 alaspain lukuun 1.
-        // vaihto arvotaan valilta 0..indeksi kutsulla nextInt(indeksi + 1).
-        // Vaihda kohdat indeksi ja vaihto. Silmukka ei kay nollaan asti,
-        // koska nextInt(0) heittaisi poikkeuksen.
-        for (int indeksi = kortit.size() - 1; indeksi > 0; indeksi--) {
-            int vaihto = satunnainen.nextInt(indeksi + 1);
-            Kortti talteen = kortit.get(indeksi);
-            kortit.set(indeksi, kortit.get(vaihto));
-            kortit.set(vaihto, talteen);
+        this.rivit = rivit;
+        this.sarakkeet = sarakkeet;
+        this.kortit = new Kortti[rivit][sarakkeet];
+        int indeksi = 0;
+        for (int rivi = 0; rivi < rivit; rivi++) {
+            for (int sarake = 0; sarake < sarakkeet; sarake++) {
+                kortit[rivi][sarake] = new Kortti(merkit[indeksi]);
+                indeksi++;
+            }
         }
     }
 
@@ -146,10 +122,7 @@ public class Lauta {
     }
 
     /**
-     * Palauttaa tähän mennessä pelattujen vuorojen määrän.
-     *
-     * <p>
-     * Vuoro lasketaan {@link #paataVuoro}-metodissa. Pelin alussa tulos on 0.
+     * Palauttaa pelattujen vuorojen määrän. Pelin alussa tulos on 0.
      *
      * @return vuorojen määrä
      */
@@ -160,15 +133,10 @@ public class Lauta {
     /**
      * Palauttaa laudalla olevan kortin.
      *
-     * <p>
-     * Paluuarvo on sama olio, joka on ruudukossa. Kutsujan tekemä
-     * {@link Kortti#kaannaYlos} näkyy siis myös laudalla. Peli kääntää kortit
-     * {@link #kaannaYlos}-metodilla, joka tarkistaa siirron.
-     *
      * @param rivi rivi, alkaen nollasta
      * @param sarake sarake, alkaen nollasta
      * @return ruudun kortti
-     * @throws IllegalArgumentException jos rivi tai sarake on laudan ulkopuolella
+     * @throws IllegalArgumentException jos paikka on laudan ulkopuolella
      */
     public Kortti haeKortti(int rivi, int sarake) {
         tarkistaRajat(rivi, sarake);
@@ -176,30 +144,16 @@ public class Lauta {
     }
 
     /**
-     * Kääntää yhden kuvapuoli alaspäin olevan kortin kuvapuoli ylöspäin.
+     * Kääntää yhden kiinni olevan kortin auki.
      *
      * <p>
-     * Kesken olevaan vuoroon kuuluu enintään kaksi korttia. Tarkista tässä
-     * järjestyksessä:
-     *
-     * <ol>
-     * <li>Jos rivi tai sarake on laudan ulkopuolella, heitä
-     * {@link IllegalArgumentException}.</li>
-     * <li>Jos kortti on jo kuvapuoli ylöspäin, heitä
-     * {@link IllegalArgumentException}.</li>
-     * <li>Jos kaksi korttia odottaa jo {@link #paataVuoro}-kutsua, heitä
-     * {@link IllegalStateException}.</li>
-     * </ol>
-     *
-     * Onnistunut kutsu kääntää kortin ja muistaa sen tämän vuoron kortiksi.
-     * Metodi ei odota eikä tulosta. {@link Paaohjelma} tulostaa ruudukon ja
-     * nukkuu sekunnin, kun molemmat kortit on käännetty.
+     * Tarkista tässä järjestyksessä: paikka laudalla, kortti ei ole jo auki,
+     * ja auki on alle kaksi korttia. Metodi ei odota eikä tulosta.
      *
      * @param rivi rivi, alkaen nollasta
      * @param sarake sarake, alkaen nollasta
-     * @throws IllegalArgumentException jos paikka on ulkopuolella tai kortti on
-     *                                  jo kuvapuoli ylöspäin
-     * @throws IllegalStateException jos vuorossa on jo kaksi korttia
+     * @throws IllegalArgumentException jos paikka on ulkona tai kortti on jo auki
+     * @throws IllegalStateException jos kaksi korttia odottaa jo vuoron päättämistä
      */
     public void kaannaYlos(int rivi, int sarake) {
         tarkistaRajat(rivi, sarake);
@@ -207,67 +161,59 @@ public class Lauta {
         if (kortti.onkoKuvapuoliYlos()) {
             throw new IllegalArgumentException("Kortti on jo kuvapuoli ylöspäin.");
         }
-        if (avoimet.size() >= 2) {
+        if (aukiOlevia >= 2) {
             throw new IllegalStateException("Päätä vuoro ennen uuden kortin kääntämistä.");
         }
         kortti.kaannaYlos();
-        avoimet.add(new Sijainti(rivi, sarake));
+        if (aukiOlevia == 0) {
+            ensimmaisenRivi = rivi;
+            ensimmaisenSarake = sarake;
+        } else {
+            toisenRivi = rivi;
+            toisenSarake = sarake;
+        }
+        aukiOlevia++;
     }
 
     /**
-     * Kertoo, muodostavatko vuoron kaksi korttia parin.
+     * Kertoo, ovatko vuoron kaksi korttia sama merkki.
      *
-     * <p>
-     * Tulos on {@code true} vain, kun vuorossa on tasan kaksi korttia ja niillä
-     * on sama merkki. Muuten tulos on {@code false}, myös pelin alussa ja
-     * {@link #paataVuoro}-kutsun jälkeen.
-     *
-     * @return {@code true} jos auki oleva pari täsmää
+     * @return {@code true} vain kun auki on tasan kaksi korttia ja merkit täsmäävät
      */
     public boolean onPari() {
-        if (avoimet.size() != 2) {
+        if (aukiOlevia != 2) {
             return false;
         }
-        String ensimmainen = korttiKohdassa(avoimet.get(0)).haeMerkki();
-        String toinen = korttiKohdassa(avoimet.get(1)).haeMerkki();
+        String ensimmainen = kortit[ensimmaisenRivi][ensimmaisenSarake].haeMerkki();
+        String toinen = kortit[toisenRivi][toisenSarake].haeMerkki();
         return ensimmainen.equals(toinen);
     }
 
     /**
-     * Päättää vuoron.
+     * Päättää vuoron. Pari jää auki. Huti kääntää molemmat kiinni.
+     * Vuorolaskuri kasvaa yhdellä.
      *
-     * <p>
-     * Vuorossa pitää olla tasan kaksi korttia. Jos ne eivät ole pari, käännä
-     * molemmat takaisin kuvapuoli alaspäin. Jos ne ovat pari, jätä ne
-     * kuvapuoli ylöspäin. Tyhjennä vuoron kortit ja kasvata vuorolaskuria
-     * yhdellä. Pari ja huti kuluttavat kumpikin yhden vuoron.
-     *
-     * @throws IllegalStateException jos kortteja ei ole käännetty kahta
+     * @throws IllegalStateException jos auki ei ole kahta korttia
      */
     public void paataVuoro() {
-        if (avoimet.size() != 2) {
+        if (aukiOlevia != 2) {
             throw new IllegalStateException("Käännä kaksi korttia ennen vuoron päättämistä.");
         }
         if (!onPari()) {
-            korttiKohdassa(avoimet.get(0)).kaannaAlas();
-            korttiKohdassa(avoimet.get(1)).kaannaAlas();
+            kortit[ensimmaisenRivi][ensimmaisenSarake].kaannaAlas();
+            kortit[toisenRivi][toisenSarake].kaannaAlas();
         }
-        avoimet.clear();
+        aukiOlevia = 0;
         vuorolaskuri++;
     }
 
     /**
-     * Kertoo, onko jokainen pari löydetty.
+     * Kertoo, onko jokainen pari löydetty eikä vuoro ole kesken.
      *
-     * <p>
-     * Peli on ohi, kun jokainen kortti on kuvapuoli ylöspäin eikä vuoro ole
-     * kesken. Viimeisen parin kääntäminen ei siis vielä päätä peliä: vuoro
-     * pitää päättää {@link #paataVuoro}-metodilla.
-     *
-     * @return {@code true} jos kaikki kortit ovat auki ja vuoro ei ole kesken
+     * @return {@code true} jos kaikki kortit ovat auki ja {@code aukiOlevia} on 0
      */
     public boolean onPeliOhi() {
-        if (!avoimet.isEmpty()) {
+        if (aukiOlevia != 0) {
             return false;
         }
         for (int rivi = 0; rivi < rivit; rivi++) {
@@ -281,23 +227,12 @@ public class Lauta {
     }
 
     /**
-     * Palauttaa laudan tekstinä.
+     * Palauttaa laudan tekstinä. Ei tulosta mitään.
      *
      * <p>
-     * Ensimmäisellä rivillä on kaksi välilyöntiä ja sarakkeiden indeksit
-     * välilyönnillä erotettuna. Jokainen seuraava rivi alkaa rivin indeksillä.
-     * Sen jälkeen tulevat ruudut välilyönnillä erotettuna. Kuvapuoli alaspäin
-     * on {@link #KUVAPUOLI_ALAS}. Kuvapuoli ylöspäin on kortin merkki. Jokainen
-     * rivi päättyy rivinvaihtoon, myös viimeinen.
-     *
-     * <p>
-     * 2×2-lauta, kun kaikki kortit ovat kiinni:
-     *
-     * <pre>
-     *   0 1
-     * 0 # #
-     * 1 # #
-     * </pre>
+     * Ensimmäinen rivi on kaksi välilyöntiä ja sarakkeiden numerot.
+     * Sen jälkeen yksi rivi jokaista lautaa kohti. Kiinni oleva ruutu on
+     * {@link #KUVAPUOLI_ALAS}. Jokainen rivi päättyy rivinvaihtoon.
      *
      * @return laudan teksti
      */
@@ -327,26 +262,22 @@ public class Lauta {
         return rakentaja.toString();
     }
 
-    private void tarkistaRajat(int rivi, int sarake) {
-        if (rivi < 0 || rivi >= rivit || sarake < 0 || sarake >= sarakkeet) {
-            throw new IllegalArgumentException("Rivi tai sarake on laudan ulkopuolella.");
+    private static void tarkistaKoko(int rivit, int sarakkeet) {
+        if (rivit < 1 || rivit > 9 || sarakkeet < 1 || sarakkeet > 9) {
+            throw new IllegalArgumentException("Rivien ja sarakkeiden määrän pitää olla välillä 1–9.");
+        }
+        int ruutuja = rivit * sarakkeet;
+        if (ruutuja % 2 != 0) {
+            throw new IllegalArgumentException("Kortteja pitää olla parillinen määrä.");
+        }
+        if (ruutuja / 2 > 26) {
+            throw new IllegalArgumentException("Pareja saa olla enintään 26.");
         }
     }
 
-    private Kortti korttiKohdassa(Sijainti sijainti) {
-        return kortit[sijainti.rivi][sijainti.sarake];
-    }
-
-    /**
-     * Yhden auki olevan kortin paikka. Luokka on laudan yksityinen apu.
-     */
-    private static final class Sijainti {
-        private final int rivi;
-        private final int sarake;
-
-        private Sijainti(int rivi, int sarake) {
-            this.rivi = rivi;
-            this.sarake = sarake;
+    private void tarkistaRajat(int rivi, int sarake) {
+        if (rivi < 0 || rivi >= rivit || sarake < 0 || sarake >= sarakkeet) {
+            throw new IllegalArgumentException("Rivi tai sarake on laudan ulkopuolella.");
         }
     }
 }

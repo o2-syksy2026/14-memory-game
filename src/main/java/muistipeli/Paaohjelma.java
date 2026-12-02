@@ -1,7 +1,6 @@
 package muistipeli;
 
 import java.io.PrintStream;
-import java.util.Random;
 import java.util.Scanner;
 
 /**
@@ -9,14 +8,12 @@ import java.util.Scanner;
  * painaa mieleen käännetyt merkit. Pelin säännöt ovat luokassa {@link Lauta}.
  *
  * <p>
- * Ilman argumentteja lauta sekoitetaan uudella satunnaisiemenellä. Argumentti
- * on siemen, jolla saman pelin voi pelata uudestaan:
- * {@code ./gradlew run --args="7"}.
+ * Lauta arvotaan joka ajolla uudelleen. Ohjelma ei käytä siementä.
  */
 public class Paaohjelma {
 
     /**
-     * Kuinka kauan käännetyt kortit näkyvät ennen vuoron ratkaisua, millisekunteina.
+     * Kuinka kauan käännetyt kortit näkyvät ennen vuoron ratkaisua.
      * Oikea peli nukkuu aina tämän ajan.
      */
     public static final long TAUKO_MILLISEKUNNIT = 1000;
@@ -25,15 +22,11 @@ public class Paaohjelma {
      * Käynnistää 4×4-muistipelin. Tauko on {@link #nuku}, eli ohjelma kutsuu
      * {@link Thread#sleep(long)} arvolla {@link #TAUKO_MILLISEKUNNIT}.
      *
-     * @param argumentit valinnainen siemen, esimerkiksi {@code 7}
+     * @param argumentit ei käytössä
      * @throws InterruptedException jos sekunnin odotus keskeytetään
      */
     public static void main(String[] argumentit) throws InterruptedException {
-        Random satunnainen = satunnainenArgumenteista(argumentit);
-        if (satunnainen == null) {
-            return;
-        }
-        pelaa(new Scanner(System.in), System.out, new Lauta(4, 4, satunnainen), Paaohjelma::nuku);
+        pelaa(new Scanner(System.in), System.out, new Lauta(4, 4), Paaohjelma::nuku);
     }
 
     /**
@@ -47,8 +40,7 @@ public class Paaohjelma {
     }
 
     /**
-     * Pelaa yhden pelin. Metodi päättyy, kun kaikki parit on löydetty tai syöte
-     * loppuu.
+     * Pelaa yhden pelin. Metodi päättyy, kun kaikki parit on löydetty tai syöte loppuu.
      *
      * <p>
      * Kun vuoron molemmat kortit on käännetty, ruudukko tulostetaan merkit
@@ -96,20 +88,6 @@ public class Paaohjelma {
         }
         tuloste.print(lauta.piirra());
         tuloste.println("Kaikki parit löytyivät " + lauta.haeVuorot() + " vuorolla.");
-    }
-
-    private static Random satunnainenArgumenteista(String[] argumentit) {
-        if (argumentit.length == 0) {
-            return new Random();
-        }
-        try {
-            long siemen = Long.parseLong(argumentit[0]);
-            System.out.println("Siemen: " + siemen);
-            return new Random(siemen);
-        } catch (NumberFormatException poikkeus) {
-            System.out.println("Anna siemen kokonaislukuna, esimerkiksi: ./gradlew run --args=\"7\"");
-            return null;
-        }
     }
 
     /**

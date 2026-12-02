@@ -5,8 +5,7 @@ package muistipeli;
  *
  * <p>
  * Kortilla on merkki, esimerkiksi {@code "A"}, ja tieto siitä, onko kuvapuoli
- * ylöspäin. Kortti ei tunne lautaa eikä vuoroja: sen voi kääntää, vaikka pelin
- * sääntö ei sitä sallisi. Säännöt ovat {@link Lauta}-luokassa.
+ * ylöspäin. Kortti ei tunne lautaa eikä vuoroja. Säännöt ovat {@link Lauta}-luokassa.
  */
 public class Kortti {
 
@@ -17,8 +16,7 @@ public class Kortti {
      * Luo kortin kuvapuoli alaspäin.
      *
      * @param merkki näkyvä merkki, kun kortti on kuvapuoli ylöspäin
-     * @throws IllegalArgumentException jos {@code merkki} on {@code null} tai
-     *                                  tyhjä, myös pelkkiä välilyöntejä
+     * @throws IllegalArgumentException jos {@code merkki} on {@code null} tai tyhjä
      */
     public Kortti(String merkki) {
         if (merkki == null || merkki.isBlank()) {
@@ -46,14 +44,14 @@ public class Kortti {
     }
 
     /**
-     * Kääntää kortin kuvapuoli ylöspäin. Jos se on jo ylöspäin, kortti ei muutu.
+     * Kääntää kortin kuvapuoli ylöspäin. Toinen kutsu ei muuta korttia.
      */
     public void kaannaYlos() {
         kuvapuoliYlos = true;
     }
 
     /**
-     * Kääntää kortin kuvapuoli alaspäin. Jos se on jo alaspäin, kortti ei muutu.
+     * Kääntää kortin kuvapuoli alaspäin. Toinen kutsu ei muuta korttia.
      */
     public void kaannaAlas() {
         kuvapuoliYlos = false;
