@@ -21,8 +21,9 @@ public class Card {
      *                                  tyhjä, myös pelkkiä välilyöntejä
      */
     public Card(String symbol) {
-        // TODO: hylkää null ja tyhjä symboli. Tallenna symboli.
-        // Uusi kortti on kuvapuoli alaspäin.
+        if (symbol == null || symbol.isBlank()) {
+            throw new IllegalArgumentException("Symboli puuttuu.");
+        }
         this.symbol = symbol;
     }
 
@@ -32,8 +33,7 @@ public class Card {
      * @return konstruktorissa annettu symboli
      */
     public String getSymbol() {
-        // TODO: palauta symboli.
-        return null;
+        return symbol;
     }
 
     /**
@@ -42,21 +42,20 @@ public class Card {
      * @return {@code true} jos kuvapuoli on ylöspäin
      */
     public boolean isFaceUp() {
-        // TODO: palauta true, kun kortti on käännetty kuvapuoli ylöspäin.
-        return false;
+        return faceUp;
     }
 
     /**
      * Kääntää kortin kuvapuoli ylöspäin. Jos se on jo ylöspäin, kortti ei muutu.
      */
     public void turnUp() {
-        // TODO: aseta kuvapuoli ylöspäin.
+        faceUp = true;
     }
 
     /**
      * Kääntää kortin kuvapuoli alaspäin. Jos se on jo alaspäin, kortti ei muutu.
      */
     public void turnDown() {
-        // TODO: aseta kuvapuoli alaspäin.
+        faceUp = false;
     }
 }

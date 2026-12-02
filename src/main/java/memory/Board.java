@@ -49,20 +49,38 @@ public class Board {
      *                                  {@code random} on {@code null}
      */
     public Board(int rows, int columns, Random random) {
-        // TODO: heitä IllegalArgumentException, jos rows tai columns ei ole
-        // välillä 1..9, jos random on null, jos ruutuja on pariton määrä
-        // tai jos pareja on yli 26.
-        //
-        // Luo jokaista paria kohti kaksi Card-oliota. Ensimmäinen pari on A,
-        // toinen B, ja niin edelleen. Lisää ne listaan järjestyksessä
-        // A, A, B, B, C, C. Sekoita lista shuffle-metodilla.
-        // Aseta kortit taulukkoon riveittäin: paikka (rivi, sarake) saa
-        // listan indeksin rivi * columns + sarake.
+        if (rows < 1 || rows > 9 || columns < 1 || columns > 9) {
+            throw new IllegalArgumentException("Rivien ja sarakkeiden määrän pitää olla välillä 1–9.");
+        }
+        if (random == null) {
+            throw new IllegalArgumentException("Satunnaislukugeneraattori puuttuu.");
+        }
+        int cells = rows * columns;
+        if (cells % 2 != 0) {
+            throw new IllegalArgumentException("Kortteja pitää olla parillinen määrä.");
+        }
+        if (cells / 2 > 26) {
+            throw new IllegalArgumentException("Pareja saa olla enintään 26.");
+        }
         this.rows = rows;
         this.columns = columns;
-        int height = rows > 0 ? rows : 0;
-        int width = columns > 0 ? columns : 0;
-        this.cards = new Card[height][width];
+        this.cards = new Card[rows][columns];
+
+        List<Card> deck = new ArrayList<>();
+        int pairs = cells / 2;
+        for (int pair = 0; pair < pairs; pair++) {
+            String symbol = String.valueOf((char) ('A' + pair));
+            deck.add(new Card(symbol));
+            deck.add(new Card(symbol));
+        }
+        shuffle(deck, random);
+        int index = 0;
+        for (int row = 0; row < rows; row++) {
+            for (int column = 0; column < columns; column++) {
+                cards[row][column] = deck.get(index);
+                index++;
+            }
+        }
     }
 
     /**
@@ -82,11 +100,18 @@ public class Board {
      *                                  {@code null}
      */
     public static void shuffle(List<Card> cards, Random random) {
-        // TODO: sekoita lista paikallaan Fisher–Yates-algoritmilla.
-        // for (int i = cards.size() - 1; i > 0; i--) {
-        //     int j = random.nextInt(i + 1);
-        //     vaihda cards.get(i) ja cards.get(j)
-        // }
+        if (cards == null) {
+            throw new IllegalArgumentException("Korttilista puuttuu.");
+        }
+        if (random == null) {
+            throw new IllegalArgumentException("Satunnaislukugeneraattori puuttuu.");
+        }
+        for (int i = cards.size() - 1; i > 0; i--) {
+            int j = random.nextInt(i + 1);
+            Card held = cards.get(i);
+            cards.set(i, cards.get(j));
+            cards.set(j, held);
+        }
     }
 
     /**
@@ -133,8 +158,8 @@ public class Board {
      * @throws IllegalArgumentException jos rivi tai sarake on laudan ulkopuolella
      */
     public Card getCard(int row, int column) {
-        // TODO: tarkista rajat ja palauta ruudun kortti.
-        return null;
+        checkBounds(row, column);
+        return cards[row][column];
     }
 
     /**
@@ -162,7 +187,16 @@ public class Board {
      * @throws IllegalStateException    jos vuorossa on jo kaksi korttia
      */
     public void turnUp(int row, int column) {
-        // TODO: tarkista siirto ja käännä kortti kuvapuoli ylöspäin.
+        checkBounds(row, column);
+        Card card = cards[row][column];
+        if (card.isFaceUp()) {
+            throw new IllegalArgumentException("Kortti on jo kuvapuoli ylöspäin.");
+        }
+        if (pending.size() >= 2) {
+            throw new IllegalStateException("Päätä vuoro ennen uuden kortin kääntämistä.");
+        }
+        card.turnUp();
+        pending.add(new Position(row, column));
     }
 
     /**
@@ -176,8 +210,12 @@ public class Board {
      * @return {@code true} jos auki oleva pari täsmää
      */
     public boolean isMatch() {
-        // TODO: vertaa vuoron kahden kortin symboleita.
-        return false;
+        if (pending.size() != 2) {
+            return false;
+        }
+        String first = cardAt(pending.get(0)).getSymbol();
+        String second = cardAt(pending.get(1)).getSymbol();
+        return first.equals(second);
     }
 
     /**
@@ -192,8 +230,15 @@ public class Board {
      * @throws IllegalStateException jos kortteja ei ole käännetty kahta
      */
     public void completeTurn() {
-        // TODO: päätä vuoro. Huti kääntää kortit kiinni, pari jättää ne auki.
-        // Kasvata turnCount yhdellä.
+        if (pending.size() != 2) {
+            throw new IllegalStateException("Käännä kaksi korttia ennen vuoron päättämistä.");
+        }
+        if (!isMatch()) {
+            cardAt(pending.get(0)).turnDown();
+            cardAt(pending.get(1)).turnDown();
+        }
+        pending.clear();
+        turnCount++;
     }
 
     /**
@@ -207,9 +252,17 @@ public class Board {
      * @return {@code true} jos kaikki kortit ovat auki ja vuoro ei ole kesken
      */
     public boolean isGameOver() {
-        // TODO: palauta true, kun kaikki kortit ovat kuvapuoli ylöspäin
-        // ja pending-lista on tyhjä.
-        return false;
+        if (!pending.isEmpty()) {
+            return false;
+        }
+        for (int row = 0; row < rows; row++) {
+            for (int column = 0; column < columns; column++) {
+                if (!cards[row][column].isFaceUp()) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     /**
@@ -234,8 +287,39 @@ public class Board {
      * @return laudan teksti
      */
     public String render() {
-        // TODO: rakenna yllä kuvattu teksti. Älä tulosta sitä itse.
-        return "";
+        StringBuilder builder = new StringBuilder();
+        builder.append("  ");
+        for (int column = 0; column < columns; column++) {
+            if (column > 0) {
+                builder.append(' ');
+            }
+            builder.append(column);
+        }
+        builder.append('\n');
+        for (int row = 0; row < rows; row++) {
+            builder.append(row);
+            for (int column = 0; column < columns; column++) {
+                builder.append(' ');
+                Card card = cards[row][column];
+                if (card.isFaceUp()) {
+                    builder.append(card.getSymbol());
+                } else {
+                    builder.append(FACE_DOWN);
+                }
+            }
+            builder.append('\n');
+        }
+        return builder.toString();
+    }
+
+    private void checkBounds(int row, int column) {
+        if (row < 0 || row >= rows || column < 0 || column >= columns) {
+            throw new IllegalArgumentException("Rivi tai sarake on laudan ulkopuolella.");
+        }
+    }
+
+    private Card cardAt(Position position) {
+        return cards[position.row][position.column];
     }
 
     /**
