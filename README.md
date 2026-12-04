@@ -1,3 +1,5 @@
+English version: [english/README.md](english/README.md)
+
 # Soveltava tehtävä: "Muistipeli"
 
 Laudalla on kortteja kuvapuoli alaspäin. Jokaisella kirjaimella on pari: sama kirjain on laudalla kahdesti. Pelaaja kääntää vuorossa kaksi korttia. Ohjelma näyttää merkit sekunnin ajan. Jos kirjaimet ovat samat, kortit jäävät auki. Jos eivät, ne kääntyvät kiinni ja ruudukko tulostetaan uudelleen sellaisena kuin se oli ennen vuoroa. Peli päättyy, kun kaikki parit on löydetty, ja ohjelma kertoo vuorojen määrän.
