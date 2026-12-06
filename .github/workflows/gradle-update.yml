@@ -98,9 +98,6 @@ jobs:
           echo "Pushing Gradle Wrapper version $GRADLE_VERSION"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          mkdir -p english/gradle/wrapper
-          cp gradlew gradlew.bat english/
-          cp gradle/wrapper/gradle-wrapper.jar gradle/wrapper/gradle-wrapper.properties english/gradle/wrapper/
-          git add gradlew gradlew.bat gradle/wrapper/ english/gradlew english/gradlew.bat english/gradle/wrapper/
+          git add gradlew gradlew.bat gradle/wrapper/
           git commit -m "Update Gradle Wrapper to $GRADLE_VERSION"
           git push origin HEAD
