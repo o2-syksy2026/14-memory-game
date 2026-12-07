@@ -4,7 +4,7 @@ Finnish version (default): [../README.md](../README.md)
 
 The board has cards face down. Every letter has a pair: the same letter is on the board twice. The player turns two cards each turn. The program shows the symbols for one second. If the letters match, the cards stay face up. If they do not, they turn face down and the grid is printed again as it was before the turn. The game ends when every pair has been found, and the program reports the number of turns.
 
-You write the classes [Card](./src/main/java/memory/Card.java) and [Board](./src/main/java/memory/Board.java). The program [Main](./src/main/java/memory/Main.java) is already written: it asks for a row and a column, prints the grid, and calls `Thread.sleep(1000)`. Do not move the wait into the board.
+You write the classes [Card](./src/main/java/memory/Card.java), [Board](./src/main/java/memory/Board.java), and [Main](./src/main/java/memory/Main.java), including their fields. The [Pause](./src/main/java/memory/Pause.java) interface is already written. The program asks for a row and a column, prints the grid, and calls `Thread.sleep(1000)`. Do not move the wait into the board.
 
 ## One turn, as an example
 
@@ -144,9 +144,9 @@ Grading runs [BoardSetupTest](./src/test/java/memory/BoardSetupTest.java) for th
 
 ## Part 2: deal the pairs onto the board *(applied, 30%)*
 
-Open [Board](./src/main/java/memory/Board.java). The public constructor `Board(int rows, int columns)` is yours. The other constructor `Board(int rows, int columns, String[] symbols)` is finished: tests pass it the symbols in a ready order. **Do not change that constructor**, the methods `getRows`, `getColumns`, `getTurnCount`, `getCard`, or the private checks `checkSize` and `checkBounds`.
+Open [Board](./src/main/java/memory/Board.java). You implement both constructors, the fields, the methods `getRows`, `getColumns`, `getTurnCount`, and `getCard`, and the private checks `checkSize` and `checkBounds`. The constructor `Board(int rows, int columns, String[] symbols)` lays out the symbols the tests pass, row by row. Do not change the names, parameters, or return types of the methods.
 
-The constructor already calls `checkSize`. It rejects a board whose rows or columns are not from 1 to 9, whose cell count is odd, or that would have more than 26 pairs. Do not remove the call.
+Call `checkSize` at the start of the constructor. It rejects a board whose rows or columns are not from 1 to 9, whose cell count is odd, or that would have more than 26 pairs.
 
 Deal the pairs in five steps. The same comments are in the code.
 
@@ -173,7 +173,7 @@ The tests do not compare card positions on a randomly dealt board. They check th
 
 ## Part 3: turns *(applied, 30%)*
 
-Implement `turnUp`, `isMatch`, `completeTurn`, and `isGameOver`. The fields are ready:
+Implement `turnUp`, `isMatch`, `completeTurn`, and `isGameOver`. Add these fields to the class:
 
 * `openCount` is how many cards have been turned in this turn (0, 1, or 2).
 * `firstRow` and `firstColumn` are the first card's position.
@@ -203,7 +203,7 @@ Grading runs [GameRulesTest](./src/test/java/memory/GameRulesTest.java).
 
 ## Part 4: drawing the grid *(applied, 20%)*
 
-`render` returns a string. Do not call `System.out`. The loops are ready. In the TODO, choose the cell's character:
+`render` returns a string. Do not call `System.out`. Write the loops yourself. Choose the cell's character like this:
 
 * if the card is face up, append `card.getSymbol()`
 * otherwise append `FACE_DOWN` (the character `#`)

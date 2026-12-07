@@ -4,7 +4,7 @@ English version: [english/README.md](english/README.md)
 
 Laudalla on kortteja kuvapuoli alaspäin. Jokaisella kirjaimella on pari: sama kirjain on laudalla kahdesti. Pelaaja kääntää vuorossa kaksi korttia. Ohjelma näyttää merkit sekunnin ajan. Jos kirjaimet ovat samat, kortit jäävät auki. Jos eivät, ne kääntyvät kiinni ja ruudukko tulostetaan uudelleen sellaisena kuin se oli ennen vuoroa. Peli päättyy, kun kaikki parit on löydetty, ja ohjelma kertoo vuorojen määrän.
 
-Sinä kirjoitat luokat [Kortti](./src/main/java/muistipeli/Kortti.java) ja [Lauta](./src/main/java/muistipeli/Lauta.java). Pääohjelma [Paaohjelma](./src/main/java/muistipeli/Paaohjelma.java) on valmis: se kysyy rivin ja sarakkeen, tulostaa ruudukon ja kutsuu `Thread.sleep(1000)`. Älä siirrä odotusta lautaan.
+Sinä kirjoitat luokat [Kortti](./src/main/java/muistipeli/Kortti.java), [Lauta](./src/main/java/muistipeli/Lauta.java) ja [Paaohjelma](./src/main/java/muistipeli/Paaohjelma.java), myös niiden kentät. Rajapinta [Tauko](./src/main/java/muistipeli/Tauko.java) on valmis. Pääohjelma kysyy rivin ja sarakkeen, tulostaa ruudukon ja kutsuu `Thread.sleep(1000)`. Älä siirrä odotusta lautaan.
 
 ## Esimerkki vuorosta
 
@@ -124,9 +124,9 @@ Arvioinnissa ajetaan [LautaAlustusTesti](./src/test/java/muistipeli/LautaAlustus
 
 ## Osa 2: arvo parit laudalle *(soveltava, 30 %)*
 
-Avaa [Lauta](./src/main/java/muistipeli/Lauta.java). Julkinen konstruktori `Lauta(int rivit, int sarakkeet)` on sinun. Toinen konstruktori `Lauta(int rivit, int sarakkeet, String[] merkit)` on valmis: testit antavat sillä merkit valmiissa järjestyksessä. **Älä muuta valmista konstruktoria**, metodeja `haeRivit`, `haeSarakkeet`, `haeVuorot`, `haeKortti` tai yksityisiä tarkistuksia `tarkistaKoko` ja `tarkistaRajat`.
+Avaa [Lauta](./src/main/java/muistipeli/Lauta.java). Toteutat molemmat konstruktorit, kentät, metodit `haeRivit`, `haeSarakkeet`, `haeVuorot` ja `haeKortti` sekä yksityiset tarkistukset `tarkistaKoko` ja `tarkistaRajat`. Toinen konstruktori `Lauta(int rivit, int sarakkeet, String[] merkit)` asettaa testien antamat merkit riveittäin. Älä muuta metodien nimiä, parametreja tai paluutyyppejä.
 
-Konstruktorin alussa kutsutaan jo `tarkistaKoko`. Se hylkää laudan, jossa rivejä tai sarakkeita ei ole välillä 1–9, ruutuja on pariton määrä tai pareja tulisi yli 26. Älä poista kutsua.
+Kutsu konstruktorin alussa `tarkistaKoko`. Se hylkää laudan, jossa rivejä tai sarakkeita ei ole välillä 1–9, ruutuja on pariton määrä tai pareja tulisi yli 26.
 
 Tee parit viidessä vaiheessa. Samat kommentit ovat koodissa.
 
@@ -153,7 +153,7 @@ Testit eivät vertaa korttien paikkoja arvottuun lautaan. Ne tarkistavat, että 
 
 ## Osa 3: vuorot *(soveltava, 30 %)*
 
-Toteuta `kaannaYlos`, `onPari`, `paataVuoro` ja `onPeliOhi`. Kentät ovat valmiina:
+Toteuta `kaannaYlos`, `onPari`, `paataVuoro` ja `onPeliOhi`. Lisää luokkaan nämä kentät:
 
 * `aukiOlevia` kertoo, kuinka monta korttia tässä vuorossa on jo käännetty (0, 1 tai 2).
 * `ensimmaisenRivi` ja `ensimmaisenSarake` ovat ensimmäisen kortin paikka.
@@ -183,7 +183,7 @@ Arvioinnissa ajetaan [PelisaannotTesti](./src/test/java/muistipeli/PelisaannotTe
 
 ## Osa 4: ruudukon tulostus *(soveltava, 20 %)*
 
-`piirra` palauttaa merkkijonon. Älä kutsu `System.out`-tulostusta. Silmukat ovat valmiina. Vaihda TODO-kohdassa ruudun merkki:
+`piirra` palauttaa merkkijonon. Älä kutsu `System.out`-tulostusta. Kirjoita silmukat itse. Ruudun merkki valitaan näin:
 
 * jos kortti on auki, lisää `kortti.haeMerkki()`
 * muuten lisää `KUVAPUOLI_ALAS` (merkki `#`)

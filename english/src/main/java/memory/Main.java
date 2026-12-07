@@ -26,7 +26,9 @@ public class Main {
      * @throws InterruptedException if the one-second wait is interrupted
      */
     public static void main(String[] arguments) throws InterruptedException {
-        play(new Scanner(System.in), System.out, new Board(4, 4), Main::sleep);
+        // TODO: Start a game on new Board(4, 4). Read moves with a Scanner on
+        // System.in, print to System.out, and pass Main::sleep as the pause.
+        throw new UnsupportedOperationException("TODO");
     }
 
     /**
@@ -36,7 +38,9 @@ public class Main {
      * @throws InterruptedException if the sleep is interrupted
      */
     public static void sleep(long milliseconds) throws InterruptedException {
-        Thread.sleep(milliseconds);
+        // TODO: Call Thread.sleep for the given number of milliseconds.
+        // In the game that number is PAUSE_MILLIS (1000). Do not call this from Board.
+        throw new UnsupportedOperationException("TODO");
     }
 
     /**
@@ -56,38 +60,26 @@ public class Main {
      */
     static void play(Scanner scanner, PrintStream out, Board board, Pause pause)
             throws InterruptedException {
-        out.println("Memory game");
-        out.println("The board has pairs of the same letter. Turn two cards each turn.");
-        out.println("The turned letters stay visible for one second. A pair stays open, a miss turns back.");
-        out.println("Enter a row and a column separated by a space, for example 0 1.");
-        out.println();
-        while (!board.isGameOver()) {
-            out.print(board.render());
-            out.println();
-            if (!turnNext(scanner, out, board, "First card (row column): ")) {
-                return;
-            }
-            out.print(board.render());
-            out.println();
-            if (!turnNext(scanner, out, board, "Second card (row column): ")) {
-                return;
-            }
-            out.print(board.render());
-            out.flush();
-            pause.pause(PAUSE_MILLIS);
-            boolean pair = board.isMatch();
-            board.completeTurn();
-            out.print(board.render());
-            if (pair) {
-                out.println("Pair found!");
-            } else {
-                out.println("No pair, the cards turn back.");
-            }
-            out.println("Turns: " + board.getTurnCount());
-            out.println();
-        }
-        out.print(board.render());
-        out.println("All pairs were found in " + board.getTurnCount() + " turns.");
+        // TODO: Print these lines and then a blank line:
+        // "Memory game"
+        // "The board has pairs of the same letter. Turn two cards each turn."
+        // "The turned letters stay visible for one second. A pair stays open, a miss turns back."
+        // "Enter a row and a column separated by a space, for example 0 1."
+        // Repeat until board.isGameOver():
+        // print board.render() and a blank line, ask for the first card with
+        // the prompt "First card (row column): ", print the board again,
+        // and ask for the second card with "Second card (row column): ".
+        // If asking returns false, the input ended: return immediately.
+        // Print the board with both cards visible, flush, and call
+        // pause.pause(PAUSE_MILLIS). Read isMatch() before completeTurn(),
+        // because finishing the turn clears the open count. Then print the board.
+        // For a pair print "Pair found!". For a miss print
+        // "No pair, the cards turn back."
+        // Print "Turns: N" and a blank line.
+        // When the game is over, print the board and
+        // "All pairs were found in N turns."
+        // Indexes start at zero. The top-left cell is "0 0".
+        throw new UnsupportedOperationException("TODO");
     }
 
     /**
@@ -100,34 +92,18 @@ public class Main {
      * @return {@code false} if the input ended
      */
     private static boolean turnNext(Scanner scanner, PrintStream out, Board board, String prompt) {
-        while (true) {
-            out.print(prompt);
-            if (!scanner.hasNextLine()) {
-                out.println();
-                out.println("Input ended.");
-                return false;
-            }
-            String line = scanner.nextLine().trim();
-            if (line.isEmpty()) {
-                out.println("Enter a row and a column, for example 0 1.");
-                continue;
-            }
-            String[] parts = line.split("\\s+");
-            if (parts.length != 2) {
-                out.println("Enter a row and a column, for example 0 1.");
-                continue;
-            }
-            try {
-                int row = Integer.parseInt(parts[0]);
-                int column = Integer.parseInt(parts[1]);
-                board.turnUp(row, column);
-                return true;
-            } catch (NumberFormatException exception) {
-                out.println("Enter the row and the column as whole numbers.");
-            } catch (IllegalArgumentException | IllegalStateException exception) {
-                String message = exception.getMessage();
-                out.println(message == null || message.isBlank() ? "The move is not allowed." : message);
-            }
-        }
+        // TODO: Print the prompt without a newline and read one whole line.
+        // If the input ended, print a blank line and "Input ended." and return false.
+        // Trim the line. An empty line, or a line that does not split into two
+        // parts on whitespace, prints "Enter a row and a column, for example 0 1."
+        // and asks again. Parse the two parts as whole numbers and pass them
+        // unchanged to board.turnUp: they are 0-based indexes, not a two-digit code.
+        // If they are not whole numbers, print
+        // "Enter the row and the column as whole numbers."
+        // If turnUp throws IllegalArgumentException or IllegalStateException,
+        // print the exception message, or "The move is not allowed." when the
+        // message is null or blank. An invalid line does not use up a turn.
+        // When the card turns up, return true.
+        throw new UnsupportedOperationException("TODO");
     }
 }

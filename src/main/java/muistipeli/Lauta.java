@@ -19,15 +19,16 @@ public class Lauta {
      */
     public static final char KUVAPUOLI_ALAS = '#';
 
-    private final int rivit;
-    private final int sarakkeet;
-    private final Kortti[][] kortit;
-    private int aukiOlevia;
-    private int ensimmaisenRivi;
-    private int ensimmaisenSarake;
-    private int toisenRivi;
-    private int toisenSarake;
-    private int vuorolaskuri;
+    // TODO: Lisää kentät. Yksikään niistä ei ole static.
+    // - private final int rivit: rivien määrä, asetetaan konstruktorissa.
+    // - private final int sarakkeet: sarakkeiden määrä, asetetaan konstruktorissa.
+    // - private final Kortti[][] kortit: ruudukon kortit. Rivi on ensimmäinen indeksi.
+    // - private int aukiOlevia: tässä vuorossa jo käännettyjen korttien määrä, 0, 1 tai 2.
+    //   Alussa 0.
+    // - private int ensimmaisenRivi ja private int ensimmaisenSarake: ensimmäisenä
+    //   käännetyn kortin paikka, taulukon indekseinä nollasta alkaen.
+    // - private int toisenRivi ja private int toisenSarake: toisena käännetyn kortin paikka.
+    // - private int vuorolaskuri: päätettyjen vuorojen määrä. Alussa 0.
 
     /**
      * Luo laudan ja arpoo jokaiselle kortille vapaan paikan.
@@ -43,38 +44,15 @@ public class Lauta {
      * @throws IllegalArgumentException jos mitat eivät kelpaa
      */
     public Lauta(int rivit, int sarakkeet) {
-        tarkistaKoko(rivit, sarakkeet);
-        this.rivit = rivit;
-        this.sarakkeet = sarakkeet;
-        this.kortit = new Kortti[rivit][sarakkeet];
-
-        // Vaihe 1: lasketaan parien maara = rivit*sarakkeet/2
-        int parienMaara = rivit * sarakkeet / 2;
-
-        // Vaihe 2: valitaan merkit
-        // Vaihe 3: lisataan jokainen merkki listaan kahdesti
-        List<String> pakka = new ArrayList<>();
-        for (int pariIndeksi = 0; pariIndeksi < parienMaara; pariIndeksi++) {
-            String merkki = String.valueOf((char) ('A' + pariIndeksi));
-            pakka.add(merkki);
-            pakka.add(merkki);
-        }
-
-        // Vaihe 4: arvotaan vapaa paikka Random-oliolla (new Random() ja nextInt)
-        List<int[]> vapaat = new ArrayList<>();
-        for (int rivi = 0; rivi < rivit; rivi++) {
-            for (int sarake = 0; sarake < sarakkeet; sarake++) {
-                vapaat.add(new int[] { rivi, sarake });
-            }
-        }
-        Random arpa = new Random();
-
-        // Vaihe 5: sijoitetaan kortit ruudukkoon
-        for (String merkki : pakka) {
-            int arvottu = arpa.nextInt(vapaat.size());
-            int[] paikka = vapaat.remove(arvottu);
-            kortit[paikka[0]][paikka[1]] = new Kortti(merkki);
-        }
+        // TODO: Kutsu ensin tarkistaKoko. Tallenna rivit ja sarakkeet ja luo
+        // kortit-taulukko. Pareja on rivit * sarakkeet / 2. Pari 0 on "A",
+        // pari 1 on "B" ja niin edelleen: (char) ('A' + pariIndeksi).
+        // Laita jokainen merkki pakkaan kahdesti. Kerää kaikki paikat listaan
+        // int[] { rivi, sarake }. Arvo new Random() -oliolla, ilman siementä,
+        // vapaa paikka ja poista se listasta, jotta samaan ruutuun ei tule
+        // kahta korttia. Sijoita ruutuun new Kortti(merkki). Jokainen kortti
+        // alkaa kiinni. Kahdella arvotulla laudalla ei saa aina olla sama järjestys.
+        throw new UnsupportedOperationException("TODO");
     }
 
     /**
@@ -87,20 +65,12 @@ public class Lauta {
      * @throws IllegalArgumentException jos mitat tai taulukko eivät kelpaa
      */
     Lauta(int rivit, int sarakkeet, String[] merkit) {
-        tarkistaKoko(rivit, sarakkeet);
-        if (merkit == null || merkit.length != rivit * sarakkeet) {
-            throw new IllegalArgumentException("Merkkejä pitää olla yhtä monta kuin ruutuja.");
-        }
-        this.rivit = rivit;
-        this.sarakkeet = sarakkeet;
-        this.kortit = new Kortti[rivit][sarakkeet];
-        int indeksi = 0;
-        for (int rivi = 0; rivi < rivit; rivi++) {
-            for (int sarake = 0; sarake < sarakkeet; sarake++) {
-                kortit[rivi][sarake] = new Kortti(merkit[indeksi]);
-                indeksi++;
-            }
-        }
+        // TODO: Kutsu tarkistaKoko. Jos merkit on null tai sen pituus ei ole
+        // rivit * sarakkeet, heitä IllegalArgumentException viestillä
+        // "Merkkejä pitää olla yhtä monta kuin ruutuja."
+        // Tallenna mitat, luo kortit-taulukko ja aseta merkit riveittäin
+        // vasemmalta oikealle: new Kortti jokaiselle merkille.
+        throw new UnsupportedOperationException("TODO");
     }
 
     /**
@@ -109,7 +79,8 @@ public class Lauta {
      * @return rivien määrä
      */
     public int haeRivit() {
-        return rivit;
+        // TODO: Palauta kenttä rivit.
+        throw new UnsupportedOperationException("TODO");
     }
 
     /**
@@ -118,7 +89,8 @@ public class Lauta {
      * @return sarakkeiden määrä
      */
     public int haeSarakkeet() {
-        return sarakkeet;
+        // TODO: Palauta kenttä sarakkeet.
+        throw new UnsupportedOperationException("TODO");
     }
 
     /**
@@ -127,7 +99,8 @@ public class Lauta {
      * @return vuorojen määrä
      */
     public int haeVuorot() {
-        return vuorolaskuri;
+        // TODO: Palauta kenttä vuorolaskuri. Uudella laudalla se on 0.
+        throw new UnsupportedOperationException("TODO");
     }
 
     /**
@@ -139,8 +112,8 @@ public class Lauta {
      * @throws IllegalArgumentException jos paikka on laudan ulkopuolella
      */
     public Kortti haeKortti(int rivi, int sarake) {
-        tarkistaRajat(rivi, sarake);
-        return kortit[rivi][sarake];
+        // TODO: Kutsu tarkistaRajat ja palauta kortit[rivi][sarake].
+        throw new UnsupportedOperationException("TODO");
     }
 
     /**
@@ -156,23 +129,19 @@ public class Lauta {
      * @throws IllegalStateException jos kaksi korttia odottaa jo vuoron päättämistä
      */
     public void kaannaYlos(int rivi, int sarake) {
-        tarkistaRajat(rivi, sarake);
-        Kortti kortti = kortit[rivi][sarake];
-        if (kortti.onkoKuvapuoliYlos()) {
-            throw new IllegalArgumentException("Kortti on jo kuvapuoli ylöspäin.");
-        }
-        if (aukiOlevia >= 2) {
-            throw new IllegalStateException("Päätä vuoro ennen uuden kortin kääntämistä.");
-        }
-        kortti.kaannaYlos();
-        if (aukiOlevia == 0) {
-            ensimmaisenRivi = rivi;
-            ensimmaisenSarake = sarake;
-        } else {
-            toisenRivi = rivi;
-            toisenSarake = sarake;
-        }
-        aukiOlevia++;
+        // TODO: Tee nämä tässä järjestyksessä, äläkä tulosta tai odota.
+        // 1. Kutsu tarkistaRajat. Ulkopuolinen paikka heittää IllegalArgumentException
+        //    eikä muuta lautaa.
+        // 2. Hae kortti. Jos se on jo auki, heitä IllegalArgumentException viestillä
+        //    "Kortti on jo kuvapuoli ylöspäin." Löydettyä paria ei saa kääntää uudelleen.
+        //    Hutin jälkeen kiinni kääntynyttä korttia saa.
+        // 3. Jos aukiOlevia on jo 2, heitä IllegalStateException viestillä
+        //    "Päätä vuoro ennen uuden kortin kääntämistä."
+        // 4. Käännä kortti ylös.
+        // 5. Jos aukiOlevia on 0, tallenna paikka ensimmäisen kortin kenttiin.
+        //    Muuten tallenna se toisen kortin kenttiin.
+        // 6. Kasvata aukiOlevia yhdellä.
+        throw new UnsupportedOperationException("TODO");
     }
 
     /**
@@ -181,12 +150,9 @@ public class Lauta {
      * @return {@code true} vain kun auki on tasan kaksi korttia ja merkit täsmäävät
      */
     public boolean onPari() {
-        if (aukiOlevia != 2) {
-            return false;
-        }
-        String ensimmainen = kortit[ensimmaisenRivi][ensimmaisenSarake].haeMerkki();
-        String toinen = kortit[toisenRivi][toisenSarake].haeMerkki();
-        return ensimmainen.equals(toinen);
+        // TODO: Jos aukiOlevia ei ole 2, palauta false. Muuten vertaa kahden
+        // auki olevan kortin haeMerkki()-tuloksia ja palauta true vain, jos ne ovat samat.
+        throw new UnsupportedOperationException("TODO");
     }
 
     /**
@@ -196,15 +162,12 @@ public class Lauta {
      * @throws IllegalStateException jos auki ei ole kahta korttia
      */
     public void paataVuoro() {
-        if (aukiOlevia != 2) {
-            throw new IllegalStateException("Käännä kaksi korttia ennen vuoron päättämistä.");
-        }
-        if (!onPari()) {
-            kortit[ensimmaisenRivi][ensimmaisenSarake].kaannaAlas();
-            kortit[toisenRivi][toisenSarake].kaannaAlas();
-        }
-        aukiOlevia = 0;
-        vuorolaskuri++;
+        // TODO: Jos auki ei ole kahta korttia, heitä IllegalStateException viestillä
+        // "Käännä kaksi korttia ennen vuoron päättämistä." Vuorolaskuri ei kasva.
+        // Jos onPari() on epätosi, käännä molemmat kortit kiinni. Pari jää auki.
+        // Aseta aukiOlevia nollaksi ja kasvata vuorolaskuri yhdellä.
+        // Yksi huti ja sen jälkeen löydetyt parit kuluttavat yhden vuoron enemmän kuin pareja on.
+        throw new UnsupportedOperationException("TODO");
     }
 
     /**
@@ -213,17 +176,10 @@ public class Lauta {
      * @return {@code true} jos kaikki kortit ovat auki ja {@code aukiOlevia} on 0
      */
     public boolean onPeliOhi() {
-        if (aukiOlevia != 0) {
-            return false;
-        }
-        for (int rivi = 0; rivi < rivit; rivi++) {
-            for (int sarake = 0; sarake < sarakkeet; sarake++) {
-                if (!kortit[rivi][sarake].onkoKuvapuoliYlos()) {
-                    return false;
-                }
-            }
-        }
-        return true;
+        // TODO: Jos aukiOlevia ei ole 0, palauta false, vaikka kaikki kortit olisivat auki.
+        // Muuten käy kaikki ruudut. Jos jonkin kortin kuvapuoli ei ole ylhäällä, palauta false.
+        // Jos jokainen kortti on auki, palauta true.
+        throw new UnsupportedOperationException("TODO");
     }
 
     /**
@@ -238,47 +194,28 @@ public class Lauta {
      * @return laudan teksti
      */
     public String piirra() {
-        StringBuilder rakentaja = new StringBuilder();
-        rakentaja.append("  ");
-        for (int sarake = 0; sarake < sarakkeet; sarake++) {
-            if (sarake > 0) {
-                rakentaja.append(' ');
-            }
-            rakentaja.append(sarake + 1);
-        }
-        rakentaja.append('\n');
-        for (int rivi = 0; rivi < rivit; rivi++) {
-            rakentaja.append(rivi + 1);
-            for (int sarake = 0; sarake < sarakkeet; sarake++) {
-                rakentaja.append(' ');
-                Kortti kortti = kortit[rivi][sarake];
-                if (kortti.onkoKuvapuoliYlos()) {
-                    rakentaja.append(kortti.haeMerkki());
-                } else {
-                    rakentaja.append(KUVAPUOLI_ALAS);
-                }
-            }
-            rakentaja.append('\n');
-        }
-        return rakentaja.toString();
+        // TODO: Palauta merkkijono, älä kutsu System.out. Numerot ovat 1-pohjaisia
+        // (indeksi + 1), vaikka taulukko on 0-pohjainen. Ensimmäinen rivi on kaksi
+        // välilyöntiä ja sarakkeiden numerot välilyönnillä erotettuna. Jokainen
+        // seuraava rivi alkaa rivin numerolla. Ruudun edessä on välilyönti.
+        // Auki olevaan ruutuun tulee kortin merkki, kiinni olevaan KUVAPUOLI_ALAS (#).
+        // Jokainen rivi, myös viimeinen, päättyy rivinvaihtoon.
+        // Esimerkki 2×2-laudasta, kun kaikki ovat kiinni:
+        // "  1 2\n1 # #\n2 # #\n"
+        throw new UnsupportedOperationException("TODO");
     }
 
     private static void tarkistaKoko(int rivit, int sarakkeet) {
-        if (rivit < 1 || rivit > 9 || sarakkeet < 1 || sarakkeet > 9) {
-            throw new IllegalArgumentException("Rivien ja sarakkeiden määrän pitää olla välillä 1–9.");
-        }
-        int ruutuja = rivit * sarakkeet;
-        if (ruutuja % 2 != 0) {
-            throw new IllegalArgumentException("Kortteja pitää olla parillinen määrä.");
-        }
-        if (ruutuja / 2 > 26) {
-            throw new IllegalArgumentException("Pareja saa olla enintään 26.");
-        }
+        // TODO: Heitä IllegalArgumentException, jos rivit tai sarakkeet ei ole 1–9
+        // ("Rivien ja sarakkeiden määrän pitää olla välillä 1–9."),
+        // jos ruutuja on pariton määrä ("Kortteja pitää olla parillinen määrä.")
+        // tai jos pareja olisi yli 26 ("Pareja saa olla enintään 26.").
+        throw new UnsupportedOperationException("TODO");
     }
 
     private void tarkistaRajat(int rivi, int sarake) {
-        if (rivi < 0 || rivi >= rivit || sarake < 0 || sarake >= sarakkeet) {
-            throw new IllegalArgumentException("Rivi tai sarake on laudan ulkopuolella.");
-        }
+        // TODO: Jos rivi tai sarake on negatiivinen tai vähintään laudan koko,
+        // heitä IllegalArgumentException viestillä "Rivi tai sarake on laudan ulkopuolella."
+        throw new UnsupportedOperationException("TODO");
     }
 }

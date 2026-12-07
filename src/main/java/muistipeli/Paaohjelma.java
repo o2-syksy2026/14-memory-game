@@ -26,7 +26,10 @@ public class Paaohjelma {
      * @throws InterruptedException jos sekunnin odotus keskeytetään
      */
     public static void main(String[] argumentit) throws InterruptedException {
-        pelaa(new Scanner(System.in), System.out, new Lauta(4, 4), Paaohjelma::nuku);
+        // TODO: Käynnistä peli laudalla new Lauta(4, 4). Lue siirrot
+        // Scannerilla System.in-virrasta, tulosta System.out-virtaan ja anna
+        // tauoksi Paaohjelma::nuku.
+        throw new UnsupportedOperationException("TODO");
     }
 
     /**
@@ -36,7 +39,9 @@ public class Paaohjelma {
      * @throws InterruptedException jos uni keskeytetään
      */
     public static void nuku(long millisekunnit) throws InterruptedException {
-        Thread.sleep(millisekunnit);
+        // TODO: Kutsu Thread.sleep annetulla millisekuntimäärällä.
+        // Pelissä määrä on TAUKO_MILLISEKUNNIT (1000). Älä kutsu tätä luokasta Lauta.
+        throw new UnsupportedOperationException("TODO");
     }
 
     /**
@@ -56,38 +61,24 @@ public class Paaohjelma {
      */
     static void pelaa(Scanner lukija, PrintStream tuloste, Lauta lauta, Tauko tauko)
             throws InterruptedException {
-        tuloste.println("Muistipeli");
-        tuloste.println("Laudalla on pareittain samoja kirjaimia. Käännä vuorossa kaksi korttia.");
-        tuloste.println("Käännetyt merkit jäävät näkyviin sekunniksi. Pari jää auki, huti kääntyy kiinni.");
-        tuloste.println("Anna rivi ja sarake peräkkäin, esimerkiksi 12 (myös 1 2 käy).");
-        tuloste.println();
-        while (!lauta.onPeliOhi()) {
-            tuloste.print(lauta.piirra());
-            tuloste.println();
-            if (!kaannaSeuraava(lukija, tuloste, lauta, "Ensimmäinen kortti (rivi sarake): ")) {
-                return;
-            }
-            tuloste.print(lauta.piirra());
-            tuloste.println();
-            if (!kaannaSeuraava(lukija, tuloste, lauta, "Toinen kortti (rivi sarake): ")) {
-                return;
-            }
-            tuloste.print(lauta.piirra());
-            tuloste.flush();
-            tauko.odota(TAUKO_MILLISEKUNNIT);
-            boolean pari = lauta.onPari();
-            lauta.paataVuoro();
-            tuloste.print(lauta.piirra());
-            if (pari) {
-                tuloste.println("Pari löytyi!");
-            } else {
-                tuloste.println("Ei paria, kortit kääntyvät takaisin.");
-            }
-            tuloste.println("Vuoroja: " + lauta.haeVuorot());
-            tuloste.println();
-        }
-        tuloste.print(lauta.piirra());
-        tuloste.println("Kaikki parit löytyivät " + lauta.haeVuorot() + " vuorolla.");
+        // TODO: Tulosta ensin nämä rivit ja tyhjä rivi:
+        // "Muistipeli"
+        // "Laudalla on pareittain samoja kirjaimia. Käännä vuorossa kaksi korttia."
+        // "Käännetyt merkit jäävät näkyviin sekunniksi. Pari jää auki, huti kääntyy kiinni."
+        // "Anna rivi ja sarake peräkkäin, esimerkiksi 12 (myös 1 2 käy)."
+        // Toista, kunnes lauta.onPeliOhi():
+        // tulosta lauta.piirra() ja tyhjä rivi, kysy ensimmäinen kortti kehotteella
+        // "Ensimmäinen kortti (rivi sarake): ", tulosta lauta uudelleen,
+        // kysy toinen kortti kehotteella "Toinen kortti (rivi sarake): ".
+        // Jos kysely palauttaa false, syöte loppui: palaa heti.
+        // Tulosta lauta molemmat kortit näkyvissä, tyhjennä puskuri ja kutsu
+        // tauko.odota(TAUKO_MILLISEKUNNIT). Katso onPari() ennen paataVuoro()-kutsua,
+        // koska vuoron päättäminen nollaa auki olevien määrän. Tulosta lauta sen jälkeen.
+        // Parista tulosta "Pari löytyi!", hutista "Ei paria, kortit kääntyvät takaisin."
+        // Tulosta "Vuoroja: N" ja tyhjä rivi.
+        // Kun peli on ohi, tulosta lauta ja
+        // "Kaikki parit löytyivät N vuorolla."
+        throw new UnsupportedOperationException("TODO");
     }
 
     /**
@@ -100,36 +91,18 @@ public class Paaohjelma {
      * @return {@code false} jos syöte loppui
      */
     private static boolean kaannaSeuraava(Scanner lukija, PrintStream tuloste, Lauta lauta, String kehote) {
-        while (true) {
-            tuloste.print(kehote);
-            if (!lukija.hasNextLine()) {
-                tuloste.println();
-                tuloste.println("Syöte loppui.");
-                return false;
-            }
-            String riviSyote = lukija.nextLine().trim();
-            if (riviSyote.isEmpty()) {
-                tuloste.println("Anna rivi ja sarake, esimerkiksi 12.");
-                continue;
-            }
-            String[] osat = erotteleRiviJaSarake(riviSyote);
-            if (osat.length != 2) {
-                tuloste.println("Anna rivi ja sarake, esimerkiksi 12.");
-                continue;
-            }
-            try {
-                // Pelaaja numeroi rivit ja sarakkeet ykkösestä, lauta nollasta.
-                int rivi = Integer.parseInt(osat[0]) - 1;
-                int sarake = Integer.parseInt(osat[1]) - 1;
-                lauta.kaannaYlos(rivi, sarake);
-                return true;
-            } catch (NumberFormatException poikkeus) {
-                tuloste.println("Anna rivi ja sarake kokonaislukuina.");
-            } catch (IllegalArgumentException | IllegalStateException poikkeus) {
-                String viesti = poikkeus.getMessage();
-                tuloste.println(viesti == null || viesti.isBlank() ? "Siirto ei kelpaa." : viesti);
-            }
-        }
+        // TODO: Tulosta kehote ilman rivinvaihtoa ja lue kokonainen rivi.
+        // Jos syöte loppui, tulosta tyhjä rivi ja "Syöte loppui." ja palauta false.
+        // Trimmaa rivi. Tyhjä rivi tai rivi, josta ei saada kahta osaa:
+        // tulosta "Anna rivi ja sarake, esimerkiksi 12." ja kysy uudestaan.
+        // Osat tulevat metodista erotteleRiviJaSarake. Pelaajan numerot ovat
+        // 1-pohjaisia: vähennä kummastakin 1 ennen lauta.kaannaYlos-kutsua.
+        // "12" ja "1 2" tarkoittavat samaa ruutua, vasemman yläkulman oikeaa naapuria.
+        // Jos osat eivät ole kokonaislukuja, tulosta "Anna rivi ja sarake kokonaislukuina."
+        // Jos kaannaYlos heittää IllegalArgumentException tai IllegalStateException,
+        // tulosta poikkeuksen viesti, tai "Siirto ei kelpaa." jos viesti on null tai tyhjä.
+        // Virheellinen rivi ei kuluta vuoroa. Kun kääntäminen onnistuu, palauta true.
+        throw new UnsupportedOperationException("TODO");
     }
 
     /**
@@ -140,12 +113,10 @@ public class Paaohjelma {
      * @return osat; jos osia ei ole tasan kaksi, syöte ei kelpaa
      */
     static String[] erotteleRiviJaSarake(String riviSyote) {
-        if (riviSyote.matches(".*\\s.*")) {
-            return riviSyote.split("\\s+");
-        }
-        if (riviSyote.length() == 2) {
-            return new String[] { riviSyote.substring(0, 1), riviSyote.substring(1) };
-        }
-        return new String[] { riviSyote };
+        // TODO: Jos syötteessä on välilyönti, palauta se välilyönneillä jaettuna.
+        // Jos syöte on tasan kaksi merkkiä eikä siinä ole välilyöntiä, palauta
+        // ensimmäinen ja toinen merkki omina osinaan. "12" antaa osat "1" ja "2".
+        // Muuten palauta yksialkioinen taulukko, jotta kutsuja hylkää rivin.
+        throw new UnsupportedOperationException("TODO");
     }
 }
