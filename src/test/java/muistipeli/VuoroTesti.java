@@ -47,7 +47,7 @@ public class VuoroTesti {
 
             ajo.kirjoita("99");
             ajo.kirjoita("10");
-            ajo.kirjoita("1 1");
+            ajo.kirjoita("15");
             ajo.kirjoita("ab");
             ajo.kirjoita("11");
             String paljastus = TestiApuri.ruudukko(lauta, TestiApuri.vain(new int[] { 0, 0 }));

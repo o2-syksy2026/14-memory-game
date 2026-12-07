@@ -22,7 +22,7 @@ The player types a position as **two digits with no space**. The first digit is 
 
 The numbers the player sees are 1, 2, 3, and 4. The array indexes are 0, 1, 2, and 3, so the index is the typed digit minus one. In `onVapaaPaikka(int vaaka, int pysty)` the parameter `vaaka` is the row and `pysty` is the column, and both are already array indexes.
 
-`23` is not the same as `2 3`. A line with a space is rejected. The digit 0 is not a position: `10` and `01` are off the board. A single `int` cannot keep a leading zero, which is why the player's numbers start at 1.
+`23` is row 2, column 3. A position is always written as two digits together, as in `11`, `23`, and `44`. A line is accepted only when it is exactly those two digits. `10` and `01` are off the board, because the digit 0 is not a position. A single `int` cannot keep a leading zero, which is why the player's numbers start at 1.
 
 ## One turn, as an example
 

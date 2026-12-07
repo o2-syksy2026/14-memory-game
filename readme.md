@@ -20,7 +20,7 @@ Pelaaja kirjoittaa paikan **kahtena numerona ilman välilyöntiä**. Ensimmäine
 
 Rivien ja sarakkeiden numerot pelaajalle ovat 1, 2, 3 ja 4. Taulukon indeksit ovat 0, 1, 2 ja 3, joten indeksiksi jää syötteen numero miinus yksi. Metodissa `onVapaaPaikka(int vaaka, int pysty)` parametri `vaaka` on rivi ja `pysty` on sarake, ja kumpikin on jo taulukon indeksi.
 
-`23` ei ole sama asia kuin `2 3`. Välilyönnillä erotettu rivi ei kelpaa. Numero 0 ei kelpaa: `10` ja `01` eivät ole laudan paikkoja. Yksi `int`-arvo ei voi säilyttää etunollaa, siksi paikat alkavat ykkösestä eikä nollasta.
+`23` on rivi 2 ja sarake 3. Paikka kirjoitetaan aina yhteen, kuten `11`, `23` ja `44`. Rivi kelpaa vain, kun siinä on tasan nuo kaksi numeroa. `10` ja `01` eivät ole laudan paikkoja, koska numero 0 ei kelpaa. Yksi `int`-arvo ei voi säilyttää etunollaa, siksi paikat alkavat ykkösestä.
 
 ## Esimerkki vuorosta
 
