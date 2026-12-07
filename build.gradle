@@ -25,7 +25,7 @@ dependencies {
 }
 
 application {
-    mainClass = 'muistipeli.MuistipeliOhjelma'
+    mainClass = 'muistipeli.Paaohjelma'
 }
 
 tasks.named('test') {
